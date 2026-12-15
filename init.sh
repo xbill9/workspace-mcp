@@ -10,32 +10,38 @@ fi
 if [ -f "$HOME/project_id.txt" ]; then
     PROJECT_ID=$(cat "$HOME/project_id.txt")
 else
-    read -p "Enter Project ID: " PROJECT_ID
+    read -r -p "Enter Project ID: " PROJECT_ID
     echo "$PROJECT_ID" > "$HOME/project_id.txt"
 fi
 
 gcloud config set project "$PROJECT_ID"
 
-echo "Using Project ID " $PROJECT_ID
+echo "Using Project ID $PROJECT_ID"
 
-# enable services
+# Enable Workspace APIs
+gcloud services enable \
+    gmail.googleapis.com \
+    drive.googleapis.com \
+    docs.googleapis.com \
+    sheets.googleapis.com \
+    slides.googleapis.com \
+    calendar-json.googleapis.com \
+    chat.googleapis.com \
+    people.googleapis.com \
+    tasks.googleapis.com \
+    --project="$PROJECT_ID"
 
-gcloud services enable gmail.googleapis.com \
-drive.googleapis.com \
-calendar-json.googleapis.com \
-chat.googleapis.com \
-people.googleapis.com \
-docs.googleapis.com \
-sheets.googleapis.com \
-slides.googleapis.com --project=$PROJECT_ID
-
-gcloud services enable calendarmcp.googleapis.com \
-	chatmcp.googleapis.com \
-	drivemcp.googleapis.com \
-	gmailmcp.googleapis.com \
-	docsmcp.googleapis.com \
-	sheetsmcp.googleapis.com \
-	slidesmcp.googleapis.com --project=$PROJECT_ID
+# Enable Workspace MCP services (People serves MCP from people.googleapis.com)
+gcloud services enable \
+    gmailmcp.googleapis.com \
+    drivemcp.googleapis.com \
+    docsmcp.googleapis.com \
+    sheetsmcp.googleapis.com \
+    slidesmcp.googleapis.com \
+    calendarmcp.googleapis.com \
+    chatmcp.googleapis.com \
+    tasksmcp.googleapis.com \
+    --project="$PROJECT_ID"
 
 cat <<EOF > .env
 GOOGLE_GENAI_USE_VERTEXAI=True
@@ -44,6 +50,7 @@ GOOGLE_CLOUD_LOCATION=us-central1
 GENAI_MODEL="gemini-2.5-flash"
 EOF
 
+# shellcheck disable=SC1091
 source .env
 
 if [ -z "$CLOUD_SHELL" ]; then
@@ -67,4 +74,3 @@ cat .env
 
 echo "Cloud Login"
 gcloud auth list
-
